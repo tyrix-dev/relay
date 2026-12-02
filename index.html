@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay: your iPhone texts on your Windows PC</title>
+<meta name="description" content="Read and answer your iPhone texts on your Windows PC. Relay connects over Bluetooth, the way a car does. No Mac, no jailbreak.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Relay: your iPhone texts on your Windows PC">
+<meta property="og:description" content="Read and answer your iPhone texts with a real keyboard. Free test version for Windows 10 and 11.">
+<meta property="og:image" content="https://tyrix-dev.github.io/relay/img/window.png">
+<meta property="og:url" content="https://tyrix-dev.github.io/relay/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/relay-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4efe6;
+    --paper-2: #ebe4d6;
+    --card: #fbf8f2;
+    --ink: #17161a;
+    --ink-2: #4b4840;
+    --ink-3: #7a756a;
+    --line: #dcd3c2;
+    --blue: #0a64d0;
+    --blue-deep: #063f86;
+    --blue-soft: #dce9fa;
+    --amber: #d98a1c;
+    --amber-soft: #f6e2bd;
+    --night: #121318;
+    --night-2: #1d1f26;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    --radius: 18px;
+    --wrap: 1180px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 18px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* Paper grain over everything, never in the way of clicks. */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 100;
+    opacity: .28; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  a:hover { color: var(--blue-deep); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+  kbd {
+    font: 700 .82em var(--sans);
+    background: var(--card); border: 1px solid var(--line); border-bottom-width: 3px;
+    border-radius: 7px; padding: .08em .5em; white-space: nowrap; color: var(--ink);
+  }
+  b, strong { font-weight: 700; }
+
+  /* ---------------------------------------------------------------- header */
+  .top {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s;
+  }
+  .top.scrolled { border-bottom-color: var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .brand span { font: 700 1.35rem/1 var(--serif); letter-spacing: -.01em; }
+  .top nav { display: flex; gap: 24px; margin-left: auto; }
+  .top nav a { color: var(--ink-2); text-decoration: none; font-size: .95rem; }
+  .top nav a:hover { color: var(--ink); }
+  .top .mini-dl {
+    font: 700 .9rem var(--sans); color: var(--paper); background: var(--ink);
+    padding: 9px 16px; border-radius: 999px; text-decoration: none;
+  }
+  .top .mini-dl:hover { background: var(--blue); color: #fff; }
+
+  /* ---------------------------------------------------------------- hero */
+  .hero { padding: 72px 0 40px; position: relative; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 .78rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2);
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+  h1 {
+    font: 600 clamp(3rem, 6.2vw, 5.6rem)/.94 var(--serif);
+    letter-spacing: -.03em; margin: 22px 0 24px;
+  }
+  h1 em { font-style: italic; font-weight: 500; color: var(--blue); white-space: nowrap; }
+  .lede { font-size: 1.2rem; color: var(--ink-2); max-width: 31ch; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .download {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--paper); text-decoration: none;
+    font: 700 1.08rem var(--sans); padding: 17px 28px 17px 22px; border-radius: 999px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 12px 28px -12px rgba(23,22,26,.55);
+    transition: transform .2s, background .2s, box-shadow .2s;
+  }
+  .download:hover { color: #fff; background: var(--blue); transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgba(10,100,208,.7); }
+  .download svg { width: 22px; height: 22px; }
+  .meta { font-size: .9rem; color: var(--ink-3); line-height: 1.45; }
+  .meta b { color: var(--ink-2); }
+  .phone-note {
+    display: none; margin-top: 22px; padding: 14px 16px; border-radius: 14px;
+    background: var(--amber-soft); color: #5b3b06; font-size: .95rem; max-width: 34rem;
+  }
+  .not-windows .phone-note { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .phone-note button {
+    font: 700 .9rem var(--sans); border: 0; background: #5b3b06; color: var(--amber-soft);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  }
+
+  /* hero stage: the app, with a conversation spilling out of it */
+  .stage { position: relative; padding: 10px 0 70px 40px; }
+  .stage .shot {
+    border-radius: 12px; overflow: hidden;
+    transform: rotate(1.6deg);
+    box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 40px 70px -30px rgba(23,22,26,.55), 0 18px 30px -18px rgba(23,22,26,.35);
+    border: 1px solid #2a2b31;
+    animation: rise .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .chat {
+    position: absolute; left: -6px; bottom: 0; width: min(330px, 78%);
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 16px 16px 18px;
+    box-shadow: 0 30px 50px -28px rgba(23,22,26,.5);
+    transform: rotate(-2.2deg);
+    animation: rise .8s .25s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .chat .who { display: flex; align-items: center; gap: 9px; font-size: .82rem; color: var(--ink-3); margin-bottom: 4px; }
+  .chat .who i { width: 26px; height: 26px; border-radius: 50%; background: #c2410c; color: #fff; display: grid; place-items: center; font: 700 .7rem var(--sans); font-style: normal; }
+  .chat .who .wait { margin-left: auto; background: var(--amber-soft); color: #7a4a05; font-weight: 700; font-size: .72rem; padding: 3px 8px; border-radius: 6px; }
+  .bubble {
+    max-width: 85%; padding: 9px 14px; border-radius: 18px; font-size: .95rem; line-height: 1.35;
+    opacity: 0; transform: translateY(10px) scale(.98);
+    animation: pop .45s cubic-bezier(.2,.8,.2,1.2) forwards;
+  }
+  .bubble.them { background: var(--paper-2); align-self: flex-start; border-bottom-left-radius: 6px; animation-delay: .9s; }
+  .bubble.typing { background: var(--blue-soft); align-self: flex-end; border-bottom-right-radius: 6px; display: flex; gap: 4px; padding: 13px 15px; overflow: hidden;
+    animation: pop .35s 1.7s forwards, vanish .3s 3.1s forwards; }
+  .bubble.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); opacity: .45; animation: blink 1s infinite; }
+  .bubble.typing span:nth-child(2) { animation-delay: .15s; }
+  .bubble.typing span:nth-child(3) { animation-delay: .3s; }
+  .bubble.me { background: var(--blue); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; animation-delay: 3.25s; }
+  .sent { align-self: flex-end; font-size: .74rem; color: var(--ink-3); opacity: 0; animation: fade .4s 3.7s forwards; }
+  .keys { position: absolute; right: 6px; bottom: 18px; display: flex; gap: 6px; align-items: center; font-size: .82rem; color: var(--ink-3);
+    opacity: 0; animation: fade .6s 1.2s forwards; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(26px) rotate(0deg); } }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes vanish { to { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -8px; } }
+  @keyframes blink { 50% { opacity: 1; transform: translateY(-2px); } }
+
+  /* ---------------------------------------------------------------- sections */
+  section { padding: 96px 0; position: relative; }
+  .label {
+    display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;
+    font: 700 .78rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .label .n { font: italic 500 1.5rem/1 var(--serif); color: var(--blue); letter-spacing: 0; text-transform: none; }
+  h2 { font: 600 clamp(2.1rem, 4vw, 3.3rem)/1.02 var(--serif); letter-spacing: -.025em; margin: 0 0 18px; max-width: 18ch; text-wrap: balance; }
+  h2 em { font-style: italic; font-weight: 500; color: var(--blue); }
+  .intro { color: var(--ink-2); font-size: 1.1rem; max-width: 52ch; margin: 0 0 46px; }
+  h3 { font: 600 1.32rem/1.2 var(--serif); letter-spacing: -.01em; margin: 0 0 8px; }
+
+  .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.is-in { opacity: 1; transform: none; }
+
+  /* what you get */
+  .features { display: grid; grid-template-columns: 1.35fr .65fr; gap: 48px; align-items: start; }
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .feature {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 24px 24px; transition: transform .25s, box-shadow .25s;
+  }
+  .feature:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -22px rgba(23,22,26,.4); }
+  .feature .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 18px; background: var(--blue-soft); color: var(--blue); }
+  .feature .ic svg { width: 24px; height: 24px; }
+  .feature:nth-child(2) .ic { background: var(--amber-soft); color: #9a5c06; }
+  .feature p { margin: 0; color: var(--ink-2); font-size: 1rem; }
+  .dock-figure { position: sticky; top: 96px; }
+  .dock-figure .frame {
+    border-radius: 14px; overflow: hidden; border: 1px solid #2a2b31;
+    box-shadow: 0 34px 60px -30px rgba(23,22,26,.6);
+    transform: rotate(-1.4deg);
+  }
+  figcaption { font-size: .88rem; color: var(--ink-3); margin-top: 16px; text-align: center; }
+
+  /* need */
+  .need { background: var(--paper-2); }
+  .need-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .need-item { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .need-item .tag { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+  .need-item h3 { margin-top: 8px; }
+  .need-item p { margin: 0; color: var(--ink-2); font-size: .98rem; }
+
+  /* install */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { position: relative; padding: 0 4px; counter-increment: s; }
+  .steps li::before {
+    content: counter(s);
+    display: block; font: italic 500 3.4rem/1 var(--serif); color: var(--blue); margin-bottom: 14px;
+  }
+  .steps li::after { content: ""; position: absolute; top: 28px; left: 52px; right: 8px; height: 1px; background: var(--line); }
+  .steps li:last-child::after { display: none; }
+  .steps p { margin: 0; color: var(--ink-2); font-size: 1rem; }
+  .warn {
+    margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; font-size: .88rem; color: var(--ink-2);
+  }
+  .warn strong { display: block; color: var(--ink); margin-bottom: 8px; font-size: .9rem; }
+  .warn .seq { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .warn .seq span { color: var(--ink-3); }
+  .why { margin-top: 40px; font-size: .95rem; color: var(--ink-3); max-width: 70ch; }
+
+  /* setup */
+  .setup { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: start; }
+  .setup-aside { position: sticky; top: 96px; }
+  .setup-aside .frame { border-radius: 12px; overflow: hidden; border: 1px solid #2a2b31; box-shadow: 0 30px 56px -30px rgba(23,22,26,.55); margin-top: 10px; }
+  .timeline { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+  .timeline > li { position: relative; padding: 0 0 34px 72px; counter-increment: t; }
+  .timeline > li::before {
+    content: counter(t);
+    position: absolute; left: 0; top: -2px; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 600 1.25rem/1 var(--serif); color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  }
+  .timeline > li::after { content: ""; position: absolute; left: 23px; top: 50px; bottom: 6px; width: 1px; background: var(--line); }
+  .timeline > li:last-child::after { display: none; }
+  .timeline > li:last-child::before { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .timeline h3 { padding-top: 8px; }
+  .timeline p { margin: 0 0 8px; color: var(--ink-2); font-size: 1rem; }
+  .timeline ul { margin: 6px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 1rem; }
+  .timeline ul li { margin-bottom: 6px; }
+  .opt { font: 700 .7rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; vertical-align: 3px; margin-left: 6px; }
+
+  /* everyday */
+  .tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  .tip { padding: 26px 26px 26px 0; border-bottom: 1px solid var(--line); }
+  .tip:not(:nth-child(3n)) { border-right: 1px solid var(--line); }
+  .tip:not(:nth-child(3n+1)) { padding-left: 26px; }
+  .tip p { margin: 0; color: var(--ink-2); font-size: 1rem; }
+
+  /* help */
+  .help { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; }
+  details { border-bottom: 1px solid var(--line); }
+  details:first-child { border-top: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; padding: 20px 44px 20px 0; position: relative;
+    font: 600 1.18rem/1.3 var(--serif);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ""; position: absolute; right: 8px; top: 50%; width: 12px; height: 12px; margin-top: -9px;
+    border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); transition: transform .25s, margin .25s;
+  }
+  details[open] summary::after { transform: rotate(-135deg); margin-top: -3px; }
+  details p { margin: 0 0 22px; color: var(--ink-2); font-size: 1rem; max-width: 60ch; }
+  .diag {
+    background: var(--ink); color: var(--paper); border-radius: var(--radius); padding: 28px 26px; margin-top: 10px;
+  }
+  .diag h3 { color: #fff; }
+  .diag p { color: #c9c3b6; margin: 0 0 14px; font-size: 1rem; }
+  .diag .path { font: 700 .95rem var(--sans); color: #fff; background: var(--night-2); border-radius: 10px; padding: 10px 12px; display: inline-block; }
+
+  /* privacy */
+  .privacy { background: var(--night); color: #e9e4da; overflow: hidden; }
+  .privacy::before {
+    content: ""; position: absolute; width: 620px; height: 620px; right: -160px; top: -220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(10,100,208,.42), transparent 66%);
+  }
+  .privacy .label { color: #8d8a83; }
+  .privacy h2 { color: #fff; max-width: 15ch; }
+  .privacy h2 em { color: #7fb3f5; }
+  .priv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 48px; position: relative; }
+  .priv-grid div { border-top: 1px solid #3a3c44; padding-top: 18px; }
+  .priv-grid h3 { color: #fff; font-size: 1.15rem; }
+  .priv-grid p { margin: 0; color: #a9a49a; font-size: .97rem; }
+  .priv-grid code { font: .9em ui-monospace, Consolas, monospace; color: #d6d0c4; }
+
+  /* final call + footer */
+  .final { text-align: center; padding: 110px 0 100px; }
+  .final h2 { margin: 0 auto 26px; max-width: 16ch; }
+  .final .cta { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--ink-3); font-size: .9rem; }
+  footer .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---------------------------------------------------------------- small screens */
+  @media (max-width: 980px) {
+    .hero .wrap, .features, .setup, .help { grid-template-columns: 1fr; }
+    .stage { padding-left: 0; margin-top: 10px; }
+    .dock-figure, .setup-aside { position: static; }
+    .dock-figure { max-width: 360px; margin: 0 auto; }
+    .need-grid, .priv-grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 34px; }
+    .steps li::after { display: none; }
+    .tips { grid-template-columns: 1fr 1fr; }
+    .tip, .tip:not(:nth-child(3n+1)) { padding: 22px 18px 22px 0; border-right: 0 !important; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .wrap { padding: 0 20px; }
+    .top nav { display: none; }
+    .top .mini-dl { margin-left: auto; }
+    .hero { padding-top: 40px; }
+    section { padding: 72px 0; }
+    .feature-grid, .need-grid, .priv-grid, .steps, .tips { grid-template-columns: 1fr; }
+    .chat { position: relative; width: 92%; margin: -40px 0 0 4%; }
+    .stage { padding-bottom: 0; }
+    .keys { display: none; }
+    footer .wrap { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .bubble, .sent, .keys, .reveal { opacity: 1 !important; transform: none !important; }
+    .bubble.typing { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/relay-64.png" alt=""><span>Relay</span></a>
+    <nav aria-label="Sections">
+      <a href="#features">What it does</a>
+      <a href="#install">Install</a>
+      <a href="#setup">Setup</a>
+      <a href="#help">Help</a>
+    </nav>
+    <a class="mini-dl" data-download href="https://github.com/tyrix-dev/relay/releases/latest/download/RelayApp-win-Setup.exe">Download</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================ hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>For iPhone and Windows · Free test version</span>
+        <h1 id="hero-title">Your iPhone texts, <em>on your PC.</em></h1>
+        <p class="lede">Read and answer your texts with a real keyboard. Relay connects to your iPhone over Bluetooth, the same way a car does. No Mac, no jailbreak.</p>
+        <div class="cta">
+          <a class="download" data-download href="https://github.com/tyrix-dev/relay/releases/latest/download/RelayApp-win-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            Download for Windows
+          </a>
+          <div class="meta"><b>Windows 10 or 11</b> · 99 MB<br>Version 0.1.0 · <a href="#install">How to install</a></div>
+        </div>
+        <div class="phone-note" role="note">
+          <span>Relay runs on a Windows PC. Open this page on your PC to download it.</span>
+          <button type="button" id="copy-link">Copy link</button>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <img class="shot" src="img/window.png" width="1120" height="760" alt="">
+        <div class="chat">
+          <div class="who"><i>MC</i>Maya Chen<span class="wait">Waiting 2h</span></div>
+          <div class="bubble them">Are we still on for dinner Friday?</div>
+          <div class="bubble typing"><span></span><span></span><span></span></div>
+          <div class="bubble me">Yes! 7:30 works. Typing this on my laptop.</div>
+          <div class="sent">Sent from your PC</div>
+        </div>
+        <div class="keys"><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> Dock mode</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ features -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="label reveal"><span class="n">01</span>What it does</div>
+      <h2 id="features-title" class="reveal">Answer texts <em>without picking up your phone.</em></h2>
+      <p class="intro reveal">Relay keeps your texts next to your work, and makes sure nobody waits too long for an answer.</p>
+      <div class="features">
+        <div class="feature-grid">
+          <article class="feature reveal">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+            <h3>Notifications you can answer</h3>
+            <p>New texts pop up in Windows. Type your reply right in the notification and keep working.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Nobody left waiting</h3>
+            <p><b>Needs reply</b> lists who's still waiting from the last 3 days, and Relay nudges you after an hour. Codes, alerts and automated texts are left out.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></div>
+            <h3>Dock mode</h3>
+            <p>A slim panel on the edge of your screen that stays on top. Press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>Q</kbd> to switch between it and the full window.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Your older texts too</h3>
+            <p>Bring in your history and group chats from an iPhone backup on your PC. Photos stay on your iPhone.</p>
+          </article>
+        </div>
+        <figure class="dock-figure reveal">
+          <div class="frame"><img src="img/dock.png" width="420" height="560" alt="Relay in Dock mode: a narrow panel listing four people waiting for a reply, each with quick-reply buttons."></div>
+          <figcaption>Dock mode: who's waiting, with one-tap replies.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ what you need -->
+  <section class="need" aria-labelledby="need-title">
+    <div class="wrap">
+      <div class="label reveal"><span class="n">02</span>Before you start</div>
+      <h2 id="need-title" class="reveal">What you'll need</h2>
+      <p class="intro reveal">Most laptops already have everything. Setup takes about 5 minutes.</p>
+      <div class="need-grid">
+        <div class="need-item reveal"><span class="tag">Phone</span><h3>An iPhone</h3><p>With Bluetooth on. Keep it unlocked and nearby during setup.</p></div>
+        <div class="need-item reveal"><span class="tag">PC</span><h3>Windows 10 or 11</h3><p>Windows 10 version 2004 or newer, with an Intel or AMD processor. Snapdragon (ARM) PCs: ask for the ARM version.</p></div>
+        <div class="need-item reveal"><span class="tag">Connection</span><h3>Bluetooth</h3><p>Most laptops have it. A desktop without it can use a small USB Bluetooth adapter.</p></div>
+        <div class="need-item reveal"><span class="tag">Optional</span><h3>Cable and Apple Devices</h3><p>The iPhone's USB cable and the free Apple Devices app, only to bring in texts from before you installed Relay.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ install -->
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="label reveal"><span class="n">03</span>Install</div>
+      <h2 id="install-title" class="reveal">Four steps, <em>two warnings.</em></h2>
+      <p class="intro reveal">Your browser and Windows will both double-check Relay, because it's new and not from a store. That's expected.</p>
+      <ol class="steps">
+        <li class="reveal">
+          <h3>Download</h3>
+          <p>Click <a data-download href="https://github.com/tyrix-dev/relay/releases/latest/download/RelayApp-win-Setup.exe">Download for Windows</a>. The file is <b>RelayApp-win-Setup.exe</b>.</p>
+        </li>
+        <li class="reveal">
+          <h3>Keep the file</h3>
+          <p>If your browser says it isn't commonly downloaded, choose to keep it.</p>
+          <div class="warn"><strong>Browser warning</strong><div class="seq"><kbd>⋯</kbd><span>→</span><kbd>Keep</kbd></div></div>
+        </li>
+        <li class="reveal">
+          <h3>Open it</h3>
+          <p>Windows may show <b>"Windows protected your PC"</b>.</p>
+          <div class="warn"><strong>Windows warning</strong><div class="seq"><kbd>More info</kbd><span>→</span><kbd>Run anyway</kbd></div></div>
+        </li>
+        <li class="reveal">
+          <h3>Setup opens</h3>
+          <p>Relay installs for your account only, with no administrator password, then setup starts by itself.</p>
+        </li>
+      </ol>
+      <p class="why reveal">Relay isn't signed with a paid certificate yet, so Windows doesn't recognise it. It only installs into your own account and doesn't change anything for other users of the PC.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ setup -->
+  <section id="setup" class="need" aria-labelledby="setup-title">
+    <div class="wrap setup">
+      <div class="setup-aside">
+        <div class="label reveal"><span class="n">04</span>Setup</div>
+        <h2 id="setup-title" class="reveal">Seven short steps, <em>about 5 minutes.</em></h2>
+        <p class="intro reveal" style="margin-bottom:24px">Relay checks each step for real as you go, and tells you what to fix if something isn't right.</p>
+        <div class="frame reveal"><img src="img/setup.png" width="960" height="640" alt="The first step of Relay's setup, listing what you need and the seven steps."></div>
+      </div>
+      <ol class="timeline">
+        <li class="reveal"><h3>Welcome</h3><p>What Relay does, and what you'll need.</p></li>
+        <li class="reveal"><h3>Check this PC</h3>
+          <p>Relay checks that Bluetooth is on.</p>
+          <ul>
+            <li>If <b>Phone Link</b> is connected to your iPhone, it can take the texts first, and then Relay gets nothing.</li>
+            <li>To fix that, open Phone Link, go to <b>Settings › My devices</b>, remove your iPhone, then quit Phone Link.</li>
+          </ul>
+        </li>
+        <li class="reveal"><h3>Pair your iPhone</h3>
+          <ul>
+            <li>On the iPhone, open <b>Settings › Bluetooth</b> and leave that screen open. Your iPhone then shows up in Relay.</li>
+            <li>Pick it. Check that both screens show the same 6-digit code, then tap <b>Pair</b> on the iPhone.</li>
+          </ul>
+        </li>
+        <li class="reveal"><h3>Allow access</h3>
+          <p>The iPhone may ask to allow notifications and contacts. Tap <b>Allow</b>. If it doesn't ask:</p>
+          <ul>
+            <li>On the iPhone, open <b>Settings › Bluetooth</b> and tap <b>ⓘ</b> next to your PC's name.</li>
+            <li>Turn on <b>Show Notifications</b>, <b>Sync Contacts</b> and <b>Share System Notifications</b>.</li>
+          </ul>
+        </li>
+        <li class="reveal"><h3>Older texts <span class="opt">Optional</span></h3>
+          <ul>
+            <li>Relay can read an iPhone backup saved on this PC. That brings in your history and group chats. Photos aren't imported.</li>
+            <li>To make one, connect the iPhone with its cable and open <b>Apple Devices</b>. Choose <b>"Back up all of the data on your iPhone to this computer"</b>, then click <b>Back Up Now</b>.</li>
+            <li>If the backup is encrypted, Relay asks for its password once.</li>
+          </ul>
+        </li>
+        <li class="reveal"><h3>Look and feel</h3>
+          <p>Choose <b>Window mode</b>, a normal window, or <b>Dock mode</b>, a slim panel on the right edge of the screen that stays on top. You can switch any time.</p>
+        </li>
+        <li class="reveal"><h3>All set</h3><p>Send yourself a test text to check that it works.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ everyday -->
+  <section aria-labelledby="daily-title">
+    <div class="wrap">
+      <div class="label reveal"><span class="n">05</span>Good to know</div>
+      <h2 id="daily-title" class="reveal">Everyday use</h2>
+      <div class="tips" style="margin-top:36px">
+        <div class="tip reveal"><h3>It lives by the clock</h3><p>Closing the window keeps Relay running in the tray, so you still get your texts. To stop it, right-click the tray icon and choose <b>Quit Relay</b>.</p></div>
+        <div class="tip reveal"><h3>Switch with a shortcut</h3><p>Press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>Q</kbd>, or click <b>Dock mode</b> / <b>Full window</b> at the top. If another app uses that shortcut, Relay picks a free one and shows it in the button's tooltip.</p></div>
+        <div class="tip reveal"><h3>Group texts start read-only</h3><p>Some iPhones send a group reply from a PC as separate texts to each person. Try it once with people you know, then turn it on in <b>Settings › Group texts</b>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ help -->
+  <section id="help" class="need" aria-labelledby="help-title">
+    <div class="wrap help">
+      <div>
+        <div class="label reveal"><span class="n">06</span>Help</div>
+        <h2 id="help-title" class="reveal">If something isn't working</h2>
+        <div class="diag reveal">
+          <h3>Still stuck? Send a report.</h3>
+          <p>This is a test version, so reports help. In Relay, open:</p>
+          <span class="path">Settings › Privacy and help › Export diagnostics</span>
+          <p style="margin-top:14px">It saves a zip file to your Downloads folder. Send it to whoever shared Relay with you. It has no message text and no phone numbers.</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <details open>
+          <summary>"Another app has your texts"</summary>
+          <p>Phone Link is holding your iPhone's message connection. Open Phone Link, go to <b>Settings › My devices</b>, remove your iPhone, then quit Phone Link.</p>
+        </details>
+        <details>
+          <summary>"Allow access on your iPhone"</summary>
+          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Show Notifications</b>.</p>
+        </details>
+        <details>
+          <summary>"iPhone not connected"</summary>
+          <p>Keep the iPhone nearby and unlocked. Turn its Bluetooth off and on again. Relay keeps trying to reconnect by itself.</p>
+        </details>
+        <details>
+          <summary>Names show as phone numbers</summary>
+          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Sync Contacts</b>.</p>
+        </details>
+        <details>
+          <summary>A text says "Not sent"</summary>
+          <p>Once the iPhone is connected again, click <b>Try again</b> under the text.</p>
+        </details>
+        <details>
+          <summary>How do I uninstall it?</summary>
+          <p>Open <b>Windows Settings › Apps › Installed apps</b>, find <b>Relay</b> and click <b>Uninstall</b>. Your saved texts stay in <code>%LOCALAPPDATA%\Relay</code> until you delete that folder, or use <b>Delete all texts</b> in Relay's settings first.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ privacy -->
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="label reveal"><span class="n">07</span>Privacy</div>
+      <h2 id="privacy-title" class="reveal">Your texts stay <em>on&nbsp;your&nbsp;PC.</em></h2>
+      <div class="priv-grid">
+        <div class="reveal"><h3>Stored locally</h3><p>Everything Relay saves stays on your PC, in <code>%LOCALAPPDATA%\Relay</code>.</p></div>
+        <div class="reveal"><h3>No cloud</h3><p>Relay doesn't send your texts anywhere. The only thing it may check online is whether there's an update.</p></div>
+        <div class="reveal"><h3>Passwords locked</h3><p>A backup password is saved only if you tick <b>Remember it</b>, and it's encrypted with your Windows account.</p></div>
+        <div class="reveal"><h3>Delete any time</h3><p><b>Settings › Privacy and help › Delete all texts from this PC</b> removes everything Relay saved.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ final -->
+  <section class="final" aria-labelledby="final-title">
+    <div class="wrap">
+      <h2 id="final-title" class="reveal">Ready to <em>put the&nbsp;phone&nbsp;down?</em></h2>
+      <div class="cta reveal">
+        <a class="download" data-download href="https://github.com/tyrix-dev/relay/releases/latest/download/RelayApp-win-Setup.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          Download for Windows
+        </a>
+        <div class="meta" style="text-align:left"><b>Free test version 0.1.0</b><br>Windows 10 or 11 · 99 MB</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b style="color:var(--ink-2)">Relay</b>: iPhone texts on Windows, over Bluetooth.</p>
+      <p>This is an early test version. Thanks for trying it.</p>
+    </div>
+    <div>
+      <p>Relay isn't affiliated with Apple or Microsoft. iPhone is a trademark of Apple Inc. Windows is a trademark of Microsoft Corporation.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Phones and Macs can't run Relay: say so next to the download button.
+  if (!/Windows NT/i.test(navigator.userAgent)) document.documentElement.classList.add('not-windows');
+
+  document.getElementById('copy-link').addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(location.href.split('#')[0]);
+      e.target.textContent = 'Copied';
+    } catch {
+      e.target.textContent = location.href.split('#')[0];
+    }
+  });
+
+  // Header gets a hairline once the page scrolls.
+  const header = document.getElementById('top');
+  addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // Sections ease in as they reach the screen. Content is hidden only once this has worked (html.js).
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 70 + 'ms';
+      io.observe(el);
+    });
+    document.documentElement.classList.add('js');
+  }
+</script>
+</body>
+</html>

@@ -364,7 +364,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
             Download for Windows
           </a>
-          <div class="meta"><b>Windows 10 or 11</b> · 99 MB<br>Version 0.1.1 · updates itself · <a href="#install">How to install</a></div>
+          <div class="meta"><b>Windows 10 or 11</b> · 99 MB<br>Version 0.1.2 · updates itself · <a href="#install">How to install</a></div>
         </div>
         <div class="phone-note" role="note">
           <span>Relay runs on a Windows PC. Open this page on your PC to download it.</span>
@@ -480,10 +480,10 @@
       <ol class="timeline">
         <li class="reveal"><h3>Welcome</h3><p>What Relay does, and what you'll need.</p></li>
         <li class="reveal"><h3>Check this PC</h3>
-          <p>Relay checks that Bluetooth is on.</p>
+          <p>Relay checks that Bluetooth is on and can talk to phones.</p>
           <ul>
-            <li>If <b>Phone Link</b> is connected to your iPhone, it can take the texts first, and then Relay gets nothing.</li>
-            <li>To fix that, open Phone Link, go to <b>Settings › My devices</b>, remove your iPhone, then quit Phone Link.</li>
+            <li>Phone Link running on your PC is fine. It only gets in the way if your iPhone is linked in it, because then it takes the texts first.</li>
+            <li>If you use Phone Link with this iPhone, open Phone Link, go to <b>Settings › My devices</b> and remove your iPhone.</li>
           </ul>
         </li>
         <li class="reveal"><h3>Pair your iPhone</h3>
@@ -496,7 +496,7 @@
           <p>The iPhone may ask to allow notifications and contacts. Tap <b>Allow</b>. If it doesn't ask:</p>
           <ul>
             <li>On the iPhone, open <b>Settings › Bluetooth</b> and tap <b>ⓘ</b> next to your PC's name.</li>
-            <li>Turn on <b>Show Notifications</b>, <b>Sync Contacts</b> and <b>Share System Notifications</b>.</li>
+            <li>Turn on <b>Show Message Notifications</b> and <b>Sync Contacts</b>. On older iPhones the first one is called <b>Show Notifications</b>.</li>
           </ul>
         </li>
         <li class="reveal"><h3>Older texts <span class="opt">Optional</span></h3>
@@ -542,13 +542,13 @@
       </div>
       <div class="reveal">
         <details open>
-          <summary>"Texts: turn on Show Notifications" or "Another app has your texts"</summary>
-          <p>Your iPhone said no to the message connection. Usually <b>Show Notifications</b> is still off: on the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC and turn it on. Relay notices within a few seconds.</p>
+          <summary>"Texts: turn on Show Message Notifications" or "Another app has your texts"</summary>
+          <p>Your iPhone said no to the message connection. Usually <b>Show Message Notifications</b> is still off: on the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC and turn it on. Relay notices within a few seconds.</p>
           <p>Already on? Then Phone Link or another computer has the connection. Open Phone Link, go to <b>Settings › My devices</b>, remove your iPhone, then quit Phone Link.</p>
         </details>
         <details>
           <summary>"Allow access on your iPhone"</summary>
-          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Show Notifications</b>.</p>
+          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Show Message Notifications</b>.</p>
         </details>
         <details>
           <summary>"iPhone not connected"</summary>
@@ -556,7 +556,8 @@
         </details>
         <details>
           <summary>Names show as phone numbers</summary>
-          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Sync Contacts</b>.</p>
+          <p>On the iPhone, open <b>Settings › Bluetooth</b>, tap <b>ⓘ</b> next to your PC, then turn on <b>Sync Contacts</b>. Relay picks it up within a minute.</p>
+          <p>Still numbers? In Relay, open <b>Settings</b> and click <b>Refresh contacts</b>. It reads your contacts from the iPhone again and says how many came in.</p>
         </details>
         <details>
           <summary>A text says "Not sent"</summary>
@@ -598,7 +599,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
           Download for Windows
         </a>
-        <div class="meta" style="text-align:left"><b>Free test version 0.1.1</b><br>Windows 10 or 11 · 99 MB</div>
+        <div class="meta" style="text-align:left"><b>Free test version 0.1.2</b><br>Windows 10 or 11 · 99 MB</div>
       </div>
     </div>
   </section>
